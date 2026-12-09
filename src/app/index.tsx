@@ -1,98 +1,91 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text, View, StyleSheet, TextInput, TouchableOpacity, } from "react-native";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useState } from "react"; 
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
+import { useRouter } from "expo-router";
+export default function Index() {
+
+const router = useRouter()
+
+
+const [base, setBase] = useState('')
+const [height, setHeight] = useState('')
+const [area, setArea] = useState(0)
+
+function calculateArea(){
+  const b = parseFloat(base)
+  const h = parseFloat(height)
+
+  if (isNaN(b) || isNaN(h)) {
+    setArea(0)
+    return
   }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+  setArea(b * h * 0.5)
 }
 
-export default function HomeScreen() {
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <View style={styles.container}>
+      <Text>คำนวณพื้นที่สามเหลี่ยม</Text>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+     <Text>ความยาวฐาน {base} เมตร ความสูง {height} เมตร </Text>
+     <Text>พื้นที่เท่ากับ {area} ตารางเมตร</Text>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      <Text>ความยาวฐาน</Text>
+      <TextInput 
+      style={styles.input}
+      placeholder="กรอกความยาวฐาน"
+      placeholderTextColor="gray"
+      keyboardType="numeric"
+      value={base}
+      onChangeText={setBase}
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      />
+      <Text>ความสูง</Text>
+      <TextInput 
+      style={styles.input}
+      placeholder="กรอกความสูง"
+      placeholderTextColor="gray"
+      keyboardType="numeric"
+      value={height}
+      onChangeText={setHeight}
+      />
+      <TouchableOpacity style={styles.button}
+      onPress={calculateArea}
+      >
+      <Text style={{textAlign:"center"}}>คำนวณ</Text>
+      </TouchableOpacity>
+
+    <TouchableOpacity onPress={() => router.push("/page2")}>
+    <Text>หน้าที่2</Text>
+    </TouchableOpacity>
+
+
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    alignItems: "center",
+    justifyContent: "center",
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+  input: {
+    backgroundColor: "lightgreen",
+    padding:10,
+    width: 300,
+    borderRadius: 8,
+    borderColor: "green",
+    borderWidth:2,
+
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  button:{
+    backgroundColor:"green",
+    padding:10,
+    width:100,
+    borderRadius:8,
+    alignItems: "center",
+  }
+
 });
